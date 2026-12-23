@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1 (23 December 2026)
+
+- Added a [live version](https://jeiraju.github.io/taxmate-sa/). Figures still stay in your own browser.
+
 ## 2.0.0 (23 December 2026)
 
 Rebuilt after a review found that version 1 used wrong rates. **Don't rely on estimates made with

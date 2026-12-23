@@ -15,10 +15,12 @@ income statements and see the result change as you type, with every step explain
 
 ## Use it
 
+**[Open TaxMate SA](https://jeiraju.github.io/taxmate-sa/)** in your browser. To keep your own copy:
+
 1. Download this repository (**Code**, then **Download ZIP**) and unpack it.
 2. Open **`index.html`**.
 
-There is nothing to install, and it works offline.
+There is nothing to install, and your copy works offline.
 
 ## What it covers
 
