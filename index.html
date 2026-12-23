@@ -1,296 +1,110 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TaxMate SA — Tax Return Estimator</title>
-  <meta name="description" content="Estimate your Australian tax return for FY2024–25. Adelaide, South Australia.">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/calculator.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaxMate SA: tax refund estimator</title>
+  <meta name="description" content="Estimate your Australian tax refund for 2024–25, 2025–26 or 2026–27. Runs in your browser and keeps your figures on your device.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
-  <nav class="nav" aria-label="Site navigation">
-    <div class="nav-inner">
-      <a class="nav-logo" href="index.html">TaxMate <span>SA</span></a>
-      <ul class="nav-links">
-        <li><a href="index.html" class="active" aria-current="page">Calculator</a></li>
-        <li><a href="pages/learn.html">Learn</a></li>
-      </ul>
+  <header class="top">
+    <h1>TaxMate <span>SA</span></h1>
+    <div class="year">
+      <label for="year">Financial year</label>
+      <select id="year"></select>
     </div>
-  </nav>
+  </header>
 
-  <main class="container">
-
-    <header class="page-header animate-in">
-      <div class="badge">ATO · FY2024–25</div>
-      <h1>Your <em>Tax Return</em><br>Estimator</h1>
-      <p class="subtitle">Adelaide, South Australia · 1 July 2024 – 30 June 2025</p>
-    </header>
-
-    <!-- 01 INCOME -->
-    <div class="section-label">01 — Income</div>
-    <div class="card animate-in">
-      <div class="grid-2">
-
-        <div class="field">
-          <label for="grossIncome">
-            Gross Employment Income
-            <span class="hint">before tax</span>
-          </label>
-          <div class="input-wrap">
-            <span class="prefix" aria-hidden="true">$</span>
-            <input type="number" id="grossIncome" placeholder="0" min="0"
-              aria-label="Gross employment income before tax">
+  <main>
+    <form id="form" autocomplete="off">
+      <section aria-labelledby="h-jobs">
+        <div class="start">
+          <div>
+            <h2 id="h-jobs">Jobs</h2>
+            <p class="note">Copy these from each income statement in myGov.</p>
           </div>
+          <button type="button" id="example" class="quiet">Try an example</button>
         </div>
+        <div id="jobs"></div>
+        <button type="button" id="addJob" class="quiet">Add another job</button>
+      </section>
 
-        <div class="field">
-          <label for="taxWithheld">Tax Withheld by Employer</label>
-          <div class="input-wrap">
-            <span class="prefix" aria-hidden="true">$</span>
-            <input type="number" id="taxWithheld" placeholder="0" min="0"
-              aria-label="Tax withheld by employer">
+      <section aria-labelledby="h-income">
+        <h2 id="h-income">Other income</h2>
+        <div class="fields">
+          <label class="field">Bank interest <input data-field="interest"></label>
+          <label class="field">Rent received <input data-field="rentalIncome"></label>
+          <label class="field">Anything else <input data-field="otherIncome"><small>Freelance or ABN income after costs</small></label>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-deductions">
+        <h2 id="h-deductions">Deductions</h2>
+        <p class="note" id="deductionNote"></p>
+        <div class="fields">
+          <label class="field">Work expenses <input data-field="workExpenses"><small>Uniform, tools, phone, work travel. Not the trip to work.</small></label>
+          <label class="field hours">Hours worked from home <input data-field="homeOfficeHours"><small id="homeOfficeNote"></small></label>
+          <label class="field">Self-education <input data-field="selfEducation"><small>Must relate to the job you have now</small></label>
+          <label class="field">Union and professional fees <input data-field="unionFees"></label>
+          <label class="field">Donations <input data-field="donations"><small>To registered charities (DGRs)</small></label>
+          <label class="field">Rental property costs <input data-field="rentalExpenses"></label>
+          <label class="field">Other deductions <input data-field="otherDeductions"><small>Such as last year's tax agent fee</small></label>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-you">
+        <h2 id="h-you">Your situation</h2>
+        <label class="check"><input type="checkbox" data-check="medicareExempt"><span>I couldn't get Medicare all year<small>For some temporary visas. You need a Medicare Entitlement Statement for the year, and any spouse or children must be exempt too.</small></span></label>
+        <label class="check"><input type="checkbox" data-check="hospitalCover"><span>I had private hospital cover all year<small id="surchargeNote"></small></span></label>
+        <label class="check"><input type="checkbox" data-check="hasHelp"><span>I have a HELP or other study loan<small id="helpNote"></small></span></label>
+        <div class="fields" id="helpFields" hidden>
+          <label class="field">Loan balance <input data-field="helpBalance"><small>Optional. Repayments stop at this amount.</small></label>
+        </div>
+        <details class="more">
+          <summary>Salary sacrifice and fringe benefits</summary>
+          <p class="note">Only if your income statement lists them. They can raise a HELP repayment and the Medicare surcharge.</p>
+          <div class="fields">
+            <label class="field">Reportable super <input data-field="reportableSuper"></label>
+            <label class="field">Reportable fringe benefits <input data-field="fringeBenefits"></label>
           </div>
-        </div>
+        </details>
+      </section>
 
-        <div class="field">
-          <label for="otherIncome">
-            Other Income
-            <span class="hint">interest, freelance, ABN</span>
-          </label>
-          <div class="input-wrap">
-            <span class="prefix" aria-hidden="true">$</span>
-            <input type="number" id="otherIncome" placeholder="0" min="0"
-              aria-label="Other income including interest, freelance, or ABN income">
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="rentalIncome">Rental Income</label>
-          <div class="input-wrap">
-            <span class="prefix" aria-hidden="true">$</span>
-            <input type="number" id="rentalIncome" placeholder="0" min="0"
-              aria-label="Rental income">
-          </div>
-        </div>
-
+      <div class="actions">
+        <button type="button" id="clear" class="quiet">Clear this year</button>
+        <p id="status" role="status"></p>
       </div>
-    </div>
+    </form>
 
-    <!-- 02 DEDUCTIONS -->
-    <div class="section-label">02 — Deductions</div>
-    <div class="card animate-in">
-      <div class="grid-2">
+    <a class="peek" href="#result"><span id="peekLabel"></span><b id="peekAmount"></b></a>
 
-        <div class="field">
-          <label for="workExpenses">
-            Work-Related Expenses
-            <a href="pages/article.html#work-related-deductions" class="hint">What counts?</a>
-          </label>
-          <div class="input-wrap">
-            <span class="prefix" aria-hidden="true">$</span>
-            <input type="number" id="workExpenses" placeholder="0" min="0"
-              aria-label="Work-related expenses">
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="selfEducation">
-            Self-Education Expenses
-            <a href="pages/article.html#self-education" class="hint">Learn more</a>
-          </label>
-          <div class="input-wrap">
-            <span class="prefix" aria-hidden="true">$</span>
-            <input type="number" id="selfEducation" placeholder="0" min="0"
-              aria-label="Self-education expenses">
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="donations">
-            Charitable Donations
-            <span class="hint">DGR only</span>
-          </label>
-          <div class="input-wrap">
-            <span class="prefix" aria-hidden="true">$</span>
-            <input type="number" id="donations" placeholder="0" min="0"
-              aria-label="Charitable donations to Deductible Gift Recipients only">
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="rentalExpenses">Rental Property Expenses</label>
-          <div class="input-wrap">
-            <span class="prefix" aria-hidden="true">$</span>
-            <input type="number" id="rentalExpenses" placeholder="0" min="0"
-              aria-label="Rental property expenses">
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="otherDeductions">Other Deductions</label>
-          <div class="input-wrap">
-            <span class="prefix" aria-hidden="true">$</span>
-            <input type="number" id="otherDeductions" placeholder="0" min="0"
-              aria-label="Other deductions">
-          </div>
-        </div>
-
+    <aside class="statement" id="result" aria-labelledby="h-result">
+      <p class="period" id="period"></p>
+      <h2 id="h-result">Estimated refund</h2>
+      <p class="amount" id="amount" aria-live="polite">$0</p>
+      <p class="summary" id="summary"></p>
+      <div id="lines"></div>
+      <div id="bandsBlock">
+        <h3>Where your income is taxed</h3>
+        <div class="bar" id="bar" aria-hidden="true"></div>
+        <table id="bands"><thead><tr><th scope="col">Rate</th><th scope="col">Income</th><th scope="col">Tax</th></tr></thead><tbody></tbody></table>
+        <p class="note" id="rates"></p>
       </div>
-    </div>
-
-    <!-- 03 SITUATION -->
-    <div class="section-label">03 — Offsets &amp; Situation</div>
-    <div class="card animate-in">
-
-      <div class="toggle-row">
-        <div class="toggle-info">
-          <div class="name">Low Income Tax Offset (LITO)</div>
-          <div class="desc">
-            Up to $700 for taxable incomes under $66,667 — auto-applied based on your income.
-            <a href="pages/article.html#lito-explained">Learn more</a>
-          </div>
-        </div>
-        <label class="toggle" aria-label="LITO — automatically applied">
-          <input type="checkbox" id="litoCheck" checked disabled>
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="toggle-row">
-        <div class="toggle-info">
-          <div class="name">Medicare Levy Exemption</div>
-          <div class="desc">
-            Exempt if you have low income, certain visa conditions, or full private health.
-            <a href="pages/article.html#medicare-explained">Learn more</a>
-          </div>
-        </div>
-        <label class="toggle" aria-label="Medicare levy exemption">
-          <input type="checkbox" id="medicareExempt">
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="toggle-row">
-        <div class="toggle-info">
-          <div class="name">Private Hospital Cover</div>
-          <div class="desc">Waives Medicare Levy Surcharge if your income exceeds $93,000</div>
-        </div>
-        <label class="toggle" aria-label="Private hospital cover">
-          <input type="checkbox" id="privateHealth">
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="toggle-row" style="border-bottom:none">
-        <div class="toggle-info">
-          <div class="name">HELP / HECS Debt</div>
-          <div class="desc">
-            Compulsory repayments once income exceeds $54,435 — shown separately to your tax.
-            <a href="pages/article.html#help-hecs">Learn more</a>
-          </div>
-        </div>
-        <label class="toggle" aria-label="HELP or HECS student debt">
-          <input type="checkbox" id="helpDebt">
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div id="helpRow" class="help-balance-row" aria-live="polite">
-        <div class="field" style="max-width:280px">
-          <label for="helpBalance">Outstanding HELP Balance</label>
-          <div class="input-wrap">
-            <span class="prefix" aria-hidden="true">$</span>
-            <input type="number" id="helpBalance" placeholder="0" min="0"
-              aria-label="Outstanding HELP or HECS balance">
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- 04 RESULTS -->
-    <div class="section-label">04 — Estimate</div>
-    <div class="results-panel animate-in" aria-live="polite" aria-label="Tax calculation results">
-
-      <div class="results-header">
-        <h2>Your Tax Picture</h2>
-        <span class="fy-tag">FY2024–25 · Resident</span>
-      </div>
-
-      <div class="outcome-banner" id="outcomeBanner">
-        <div class="outcome-label" id="outcomeLabel">Enter your income to begin</div>
-        <div class="outcome-amount" id="outcomeAmount">—</div>
-        <div class="outcome-sub"   id="outcomeSub"></div>
-      </div>
-
-      <div class="breakdown">
-        <div class="breakdown-row">
-          <span class="key">Total Income</span>
-          <span class="val neutral" id="rGross">$0</span>
-        </div>
-        <div class="breakdown-row">
-          <span class="key">Total Deductions</span>
-          <span class="val accent"  id="rDeductions">$0</span>
-        </div>
-        <div class="breakdown-row">
-          <span class="key">Taxable Income</span>
-          <span class="val neutral" id="rTaxable">$0</span>
-        </div>
-        <div class="breakdown-row">
-          <span class="key">Gross Tax Payable</span>
-          <span class="val negative" id="rGrossTax">$0</span>
-        </div>
-        <div class="breakdown-row">
-          <span class="key">LITO Offset</span>
-          <span class="val positive" id="rLITO">$0</span>
-        </div>
-        <div class="breakdown-row">
-          <span class="key">Medicare Levy (2%)</span>
-          <span class="val negative" id="rMedicare">$0</span>
-        </div>
-        <div class="breakdown-row">
-          <span class="key">Medicare Levy Surcharge</span>
-          <span class="val negative" id="rMLS">$0</span>
-        </div>
-        <div class="breakdown-row">
-          <span class="key">Net Tax Payable</span>
-          <span class="val negative" id="rNetTax">$0</span>
-        </div>
-        <div class="breakdown-row">
-          <span class="key">Tax Already Withheld</span>
-          <span class="val positive" id="rWithheld">$0</span>
-        </div>
-        <div class="breakdown-row" id="helpRow2" style="display:none">
-          <span class="key">Est. HELP Repayment</span>
-          <span class="val negative" id="rHELP">$0</span>
-        </div>
-      </div>
-
-      <div class="bracket-viz">
-        <div class="bracket-label">Income Bracket Breakdown</div>
-        <div class="bracket-bar"    id="bracketBar"></div>
-        <div class="bracket-legend" id="bracketLegend"></div>
-        <div id="effectiveRate"></div>
-      </div>
-
-    </div>
-
-    <button class="btn-reset" id="btnReset" aria-label="Reset all fields">↺ Reset all fields</button>
-
-    <p class="disclaimer">
-      <strong>⚠ Estimation only.</strong> This tool uses ATO resident tax rates for FY2024–25. It does not
-      account for all offsets, credits, or complex scenarios. Always lodge your actual return via
-      <a href="https://www.ato.gov.au/individuals-and-families/your-tax-return" style="color:var(--accent)">myTax</a>
-      or a registered tax agent.
-    </p>
-
+      <p class="warning" id="provisional" hidden></p>
+      <button type="button" id="print">Print or save as PDF</button>
+    </aside>
   </main>
 
-  <script type="module" src="js/modules/ui.js"></script>
+  <footer>
+    <p><strong>An estimate, not tax advice.</strong> For single Australian tax residents for the full year who can claim the full tax-free threshold. Lodge with <a href="https://www.ato.gov.au/individuals-and-families/your-tax-return">myTax</a> or a registered tax agent.</p>
+    <p>Rates from the ATO, checked <span id="checked"></span>. Your figures stay in this browser and are never sent anywhere.</p>
+  </footer>
+
+  <script src="js/rates.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

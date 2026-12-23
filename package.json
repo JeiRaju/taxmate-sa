@@ -1,0 +1,10 @@
+{
+  "name": "taxmate-sa",
+  "version": "2.0.0",
+  "description": "Estimates an Australian tax refund. The app needs no packages: this file only runs the tests.",
+  "private": true,
+  "type": "module",
+  "author": "Jei Pratheesh",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test \"tests/*.test.js\"" }
+}
