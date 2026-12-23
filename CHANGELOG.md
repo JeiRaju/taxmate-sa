@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.2 (24 December 2026)
+
+- Released under the [MIT licence](LICENSE).
+
 ## 2.0.1 (23 December 2026)
 
 - Added a [live version](https://jeiraju.github.io/taxmate-sa/). Figures still stay in your own browser.

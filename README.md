@@ -60,3 +60,7 @@ npm test
 ## Built with
 
 HTML, CSS and JavaScript, with no framework, packages or build step.
+
+## Licence
+
+[MIT](LICENSE). You can use, change and share it, as long as you keep the licence notice.
